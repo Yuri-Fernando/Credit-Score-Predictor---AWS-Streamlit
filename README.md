@@ -5,7 +5,7 @@
 [![ci](https://github.com/Yuri-Fernando/Credit-Score-Predictor---AWS-Streamlit/actions/workflows/ci.yml/badge.svg)](https://github.com/Yuri-Fernando/Credit-Score-Predictor---AWS-Streamlit/actions/workflows/ci.yml)
 ![testes](https://img.shields.io/badge/testes-73%20passed-0a8a0a)
 ![IaC](https://img.shields.io/badge/IaC-aplicado%20na%20AWS%20real%20(lab)-ff9900)
-![versão](https://img.shields.io/badge/vers%C3%A3o-v3.3.0-4a5563) ![license](https://img.shields.io/badge/license-sem%20arquivo-4a5563)
+![versão](https://img.shields.io/badge/vers%C3%A3o-v3.3.0-4a5563) ![license](https://img.shields.io/badge/license-MIT-4a5563)
 
 ## Status
 
@@ -472,4 +472,4 @@ Sistemas Embarcados · Projeto de Hardware · Pesquisa e Desenvolvimento
 
 ## Licença
 
-Este repositório não possui um arquivo `LICENSE` na raiz nesta revisão. Até que um seja adicionado, considere o código como "todos os direitos reservados" ao autor; para reuso, consulte diretamente o [GitHub do projeto](https://github.com/Yuri-Fernando/Credit-Score-Predictor---AWS-Streamlit).
+MIT — ver [LICENSE](LICENSE).
