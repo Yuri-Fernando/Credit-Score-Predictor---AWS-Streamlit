@@ -59,35 +59,52 @@ Cada fase manteve o gate: **código e testes primeiro, infraestrutura validada d
 
 ### Sistema (v1 — real, em produção)
 
-```text
-Streamlit
-    ↓
-API Gateway  (POST /predict)
-    ↓
-AWS Lambda
-    ↓
-SageMaker Endpoint (XGBoost)
-    ↓
-Prediction / Score
-    ↓
-DynamoDB (log) · S3 (features)
+```mermaid
+flowchart TB
+    n0["Streamlit"]
+    n1["API Gateway<br/>POST /predict"]
+    n2["AWS Lambda"]
+    n3["SageMaker Endpoint<br/>XGBoost"]
+    n4["Prediction / Score"]
+    n5["DynamoDB (log) · S3 (features)"]
+    n0 --> n1
+    n1 --> n2
+    n2 --> n3
+    n3 --> n4
+    n4 --> n5
 ```
 
 ### Pipeline de MLOps (v3/v3.1 — local-first, IaC validado e não aplicado)
 
-```text
-RiskCredit (treino, validação) ──contrato──▶ Registry local ──aprovação manual──▶ manifesto de deploy
-                                                   │                                   (applied=false)
-                                                   ▼
-                          Handler v3 (validação → features → score → log) ──▶ monitoramento / shadow / canary
-                                                   │
-                                                   ▼
-        Step Functions (ASL real) / asl_runner.py local:
-        ValidateBatch → ScoreShadow [Parallel: champion/challenger] → CombineShadow →
-        MonitorDrift → Choice (rollback / hold-drift / hold-canary / promote) → PublishManifest
-                                                   │
-                                                   ▼
-                 CloudWatch (alarmes + dashboard) · AWS Budgets · terraform_guard.sh
+```mermaid
+flowchart TB
+    subgraph reg["Treino e registro"]
+        rc["RiskCredit<br/>treino · validação"]
+        rl["Registry local"]
+        man["Manifesto de deploy<br/>applied=false"]
+    end
+    h["Handler v3<br/>validação → features → score → log"]
+    mon["Monitoramento<br/>shadow · canary"]
+    subgraph sf["Step Functions (ASL real) / asl_runner.py local"]
+        v["ValidateBatch"]
+        s["ScoreShadow<br/>Parallel: champion / challenger"]
+        c["CombineShadow"]
+        d["MonitorDrift"]
+        ch{"Choice"}
+        p["PublishManifest"]
+    end
+    cw["CloudWatch (alarmes + dashboard)<br/>AWS Budgets · terraform_guard.sh"]
+    rc -->|"contrato"| rl
+    rl -->|"aprovação manual"| man
+    rl --> h
+    h --> mon
+    h --> v
+    v --> s
+    s --> c
+    c --> d
+    d --> ch
+    ch -->|"rollback · hold-drift<br/>hold-canary · promote"| p
+    p --> cw
 ```
 
 ### Módulos
@@ -120,14 +137,12 @@ RiskCredit (treino, validação) ──contrato──▶ Registry local ──ap
 
 ### Fluxo do pipeline MLOps (v3.1, local)
 
-```text
 1. Contrato valida o lote (campo ausente/extra/fora de faixa → rejeita)
 2. ScoreShadow roda champion e challenger em paralelo
 3. CombineShadow compara concordância, PSI de score, Spearman
 4. MonitorDrift calcula PSI por feature e do score contra o perfil de treino
 5. Choice decide: rollback / hold-por-drift / hold-por-canary / promote
 6. PublishManifest grava o manifesto (applied=false, nunca toca a conta AWS)
-```
 
 ### Governança de ciclo de vida do modelo (v3.2, local)
 
