@@ -255,7 +255,7 @@ criptografados, 4 alarmes CloudWatch + dashboard, tópico SNS, role/policies de 
 (créditos do Free Plan). State do Terraform **local** — nada persistido na conta.
 
 <p align="center">
-  <a href="https://github.com/Yuri-Fernando/AWS-Project/blob/main/docs/evidence/aws/aws-inventory.png"><img src="https://raw.githubusercontent.com/Yuri-Fernando/AWS-Project/main/docs/evidence/aws/aws-inventory.png" width="560"></a><br>
+  <a href="https://github.com/Yuri-Fernando/AWS-Project/blob/main/docs/evidence/aws/aws-inventory.png"><img src="https://raw.githubusercontent.com/Yuri-Fernando/AWS-Project/main/docs/evidence/aws/aws-inventory.png" width="100%"></a><br>
   <sub>Inventário lido da conta real durante a sessão: Lambda <code>credit-score-lab-predict</code> ativa, tabela DynamoDB, budgets e o e2e 13/13 (inclui a Lambda e o DynamoDB)</sub>
 </p>
 
