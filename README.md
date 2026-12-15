@@ -148,12 +148,12 @@ flowchart TB
 
 O registry (`src/mlops/registry.py`) ganhou uma camada **opcional** de ciclo de vida sobre a aprovação manual que já existia. É governança de apoio e trilha de auditoria — não um sistema de conformidade certificado, e nada disso é aplicado na AWS.
 
-```text
-Validation → Registry → RiskAssessment → ManualApproval → Shadow → Canary → Production → DriftMonitoring
-                              ▲                              ▲        │                          │
-                              │                              └────────┘ rollback do canary       ▼
-                              └──────────────────────── Revalidation ◄──────────────────────────┘
-qualquer estágio ativo → Retirement  (terminal; nada é apagado)
+```mermaid
+flowchart LR
+    V["Validation"] --> RG["Registry"] --> RA["RiskAssessment"] --> MA["ManualApproval"] --> SH["Shadow"] --> CN["Canary"] --> PR["Production"] --> DM["DriftMonitoring"]
+    CN -->|rollback| MA
+    DM --> RV["Revalidation"] --> RA
+    PR -.-> RT(["Retirement<br/>terminal, nada é apagado"])
 ```
 
 - **Campos novos** (bloco `lifecycle` de cada versão): `model_owner`, `business_owner`, `risk_tier` (`LOW`/`LIMITED`/`HIGH`/`PROHIBITED`), `approval_date`, `review_due_date`, `retired_at`. Padrão `None`; versões e manifestos anteriores à v3.2 continuam válidos e não mudam de comportamento até a primeira operação de ciclo de vida.
@@ -293,18 +293,13 @@ rodar `terraform -chdir=infra/terraform apply -var-file=lab.tfvars`; ao terminar
 
 ## 🔭 Visão de Longo Prazo
 
-```text
-v1 (real, em produção)
-├── Lambda · API Gateway · SageMaker · DynamoDB · S3 · Streamlit
-        ↓
-v2 (local) — Robustez adversarial
-        ↓
-v3 (local-first) — Contrato, Registry, Handler endurecido, Drift, Shadow/Canary, IaC validado
-        ↓
-v3.1 (local-first) — Step Functions real, CloudWatch, Guard-rails de custo
-        ↓
-Pendente por orçamento — apply real, SageMaker Model Registry real, canary com tráfego real,
-CloudWatch/X-Ray em produção, WAF, Secrets Manager
+```mermaid
+flowchart TB
+    V1["v1 — real, em produção<br/>Lambda · API Gateway · SageMaker · DynamoDB · S3 · Streamlit"]
+    V1 --> V2["v2 local — robustez adversarial"]
+    V2 --> V3["v3 local-first<br/>contrato, registry, handler endurecido, drift, shadow/canary, IaC"]
+    V3 --> V31["v3.1 local-first<br/>Step Functions real, CloudWatch, guard-rails de custo"]
+    V31 -.-> P["Pendente por orçamento<br/>apply real, SageMaker Registry, canary real, X-Ray, WAF, Secrets Manager"]
 ```
 
 ---
@@ -409,7 +404,7 @@ Credit-Score-Predictor---AWS-Streamlit/
 │   └── app.py                     # Streamlit (v1)
 ├── src/
 │   ├── adversarial/                # v2 — evasão, robustez, extração de modelo
-│   └── mlops/                      # v3 — contrato, registry, handler, monitoring, shadow, pipeline_steps, asl_runner
+│   └── mlops/                      # v3 — contrato, registry, monitoring, shadow, ASL
 ├── infra/terraform/                # IaC completo (validate/plan apenas)
 │   ├── templates/pipeline.asl.json.tftpl
 │   ├── stepfunctions.tf
@@ -419,7 +414,7 @@ Credit-Score-Predictor---AWS-Streamlit/
 │   ├── mlops_demo.py
 │   └── terraform_guard.sh          # bloqueia apply/destroy sem flag explícita
 ├── configs/canary_policy.yaml
-├── configs/lifecycle_policy.yaml   # v3.2 — intervalos de revisão por tier, origem do risk_assessment.json
+├── configs/lifecycle_policy.yaml   # v3.2 — revisão por tier
 ├── model_artifacts/riskcredit-v3/  # contrato do champion publicado pelo RiskCredit
 ├── registry/model_registry.json
 ├── reports/mlops/
