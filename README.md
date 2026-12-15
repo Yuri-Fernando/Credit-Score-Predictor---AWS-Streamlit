@@ -77,34 +77,13 @@ flowchart TB
 ### Pipeline de MLOps (v3/v3.1 — local-first, IaC validado e não aplicado)
 
 ```mermaid
-flowchart TB
-    subgraph reg["Treino e registro"]
-        rc["RiskCredit<br/>treino · validação"]
-        rl["Registry local"]
-        man["Manifesto de deploy<br/>applied=false"]
-    end
-    h["Handler v3<br/>validação → features → score → log"]
-    mon["Monitoramento<br/>shadow · canary"]
-    subgraph sf["Step Functions (ASL real) / asl_runner.py local"]
-        v["ValidateBatch"]
-        s["ScoreShadow<br/>Parallel: champion / challenger"]
-        c["CombineShadow"]
-        d["MonitorDrift"]
-        ch{"Choice"}
-        p["PublishManifest"]
-    end
-    cw["CloudWatch (alarmes + dashboard)<br/>AWS Budgets · terraform_guard.sh"]
-    rc -->|"contrato"| rl
-    rl -->|"aprovação manual"| man
-    rl --> h
-    h --> mon
-    h --> v
-    v --> s
-    s --> c
-    c --> d
-    d --> ch
-    ch -->|"rollback · hold-drift<br/>hold-canary · promote"| p
-    p --> cw
+flowchart LR
+    RC["RiskCredit<br/>treino · validação"] --> RL["Registry local<br/>manifesto applied=false"]
+    RL --> H["Handler v3<br/>features → score → log"]
+    H --> SF["Step Functions<br/>validate · shadow · drift"]
+    SF --> CH{"Choice"}
+    CH -->|"promote · hold · rollback"| P["PublishManifest"]
+    P --> CW["CloudWatch<br/>Budgets · guard"]
 ```
 
 ### Módulos
