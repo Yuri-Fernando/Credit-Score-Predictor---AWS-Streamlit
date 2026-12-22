@@ -60,18 +60,8 @@ Cada fase manteve o gate: **código e testes primeiro, infraestrutura validada d
 ### Sistema (v1 — real, em produção)
 
 ```mermaid
-flowchart TB
-    n0["Streamlit"]
-    n1["API Gateway<br/>POST /predict"]
-    n2["AWS Lambda"]
-    n3["SageMaker Endpoint<br/>XGBoost"]
-    n4["Prediction / Score"]
-    n5["DynamoDB (log) · S3 (features)"]
-    n0 --> n1
-    n1 --> n2
-    n2 --> n3
-    n3 --> n4
-    n4 --> n5
+flowchart LR
+    n0["Streamlit"] --> n1["API Gateway<br/>POST /predict"] --> n2["AWS Lambda"] --> n3["SageMaker Endpoint<br/>XGBoost"] --> n4["Prediction / Score"] --> n5["DynamoDB (log) · S3 (features)"]
 ```
 
 ### Pipeline de MLOps (v3/v3.1 — local-first, IaC validado e não aplicado)
@@ -273,12 +263,8 @@ rodar `terraform -chdir=infra/terraform apply -var-file=lab.tfvars`; ao terminar
 ## 🔭 Visão de Longo Prazo
 
 ```mermaid
-flowchart TB
-    V1["v1 — real, em produção<br/>Lambda · API Gateway · SageMaker · DynamoDB · S3 · Streamlit"]
-    V1 --> V2["v2 local — robustez adversarial"]
-    V2 --> V3["v3 local-first<br/>contrato, registry, handler endurecido, drift, shadow/canary, IaC"]
-    V3 --> V31["v3.1 local-first<br/>Step Functions real, CloudWatch, guard-rails de custo"]
-    V31 -.-> P["Pendente por orçamento<br/>apply real, SageMaker Registry, canary real, X-Ray, WAF, Secrets Manager"]
+flowchart LR
+    V1["v1 — real, em produção<br/>Lambda · API Gateway · SageMaker · DynamoDB · S3 · Streamlit"] --> V2["v2 local — robustez adversarial"] --> V3["v3 local-first<br/>contrato, registry, handler endurecido, drift, shadow/canary, IaC"] --> V31["v3.1 local-first<br/>Step Functions real, CloudWatch, guard-rails de custo"] -.-> P["Pendente por orçamento<br/>apply real, SageMaker Registry, canary real, X-Ray, WAF, Secrets Manager"]
 ```
 
 ---
@@ -376,35 +362,25 @@ streamlit run App/app.py
 
 ```text
 Credit-Score-Predictor---AWS-Streamlit/
-├── Nuvem/
-│   ├── lambda_function.py         # handler v1, real em produção
-│   └── lambda_function_v3.py      # handler v3, não implantado
-├── App/
-│   └── app.py                     # Streamlit (v1)
+├── Nuvem/                  # lambda_function.py (v1, implantado) · lambda_function_v3.py (não implantado)
+├── App/                    # Streamlit (v1)
 ├── src/
-│   ├── adversarial/                # v2 — evasão, robustez, extração de modelo
-│   └── mlops/                      # v3 — contrato, registry, monitoring, shadow, ASL
-├── infra/terraform/                # IaC completo (validate/plan apenas)
-│   ├── templates/pipeline.asl.json.tftpl
-│   ├── stepfunctions.tf
-│   ├── cloudwatch_pipeline.tf
-│   └── cost_guardrails.tf
-├── scripts/
-│   ├── mlops_demo.py
-│   └── terraform_guard.sh          # bloqueia apply/destroy sem flag explícita
-├── configs/canary_policy.yaml
-├── configs/lifecycle_policy.yaml   # v3.2 — revisão por tier
-├── model_artifacts/riskcredit-v3/  # contrato do champion publicado pelo RiskCredit
-├── registry/model_registry.json
-├── reports/mlops/
-├── tests/                          # 73 testes (6 + 14 + 13 + 40)
-├── adversarial_robustness.ipynb
-├── requirements.txt / requirements-mlops.txt
-├── CHANGELOG.md / ROADMAP.md
-└── README.md
+│   ├── adversarial/        # v2 — evasão, robustez, extração de modelo
+│   └── mlops/              # v3 — contrato, registry, monitoring, shadow, ASL
+├── infra/terraform/        # IaC: Step Functions, CloudWatch, guardrails de custo (só validate/plan)
+├── scripts/                # mlops_demo.py · terraform_guard.sh (bloqueia apply/destroy)
+├── configs/                # canary_policy.yaml · lifecycle_policy.yaml (v3.2)
+├── model_artifacts/        # riskcredit-v3/: contrato do champion publicado pelo RiskCredit
+├── registry/               # model_registry.json
+├── reports/mlops/          # relatório do pipeline MLOps
+├── tests/                  # 73 testes (6 + 14 + 13 + 40)
+├── .github/workflows/      # CI
+├── adversarial_robustness.ipynb · train.py · teste_api.py
+├── meu-projeto-aws.rar     # pacote original da v1 (Serverless + Lambda)
+└── requirements*.txt · CHANGELOG.md · ROADMAP.md · LICENSE · capturas e notas da v1
 ```
 
-Não versionado (e por quê): `credenciais aws cli.txt` (segredo local, ignorado pelo `.gitignore`), `node_modules/`, `.terraform/`, `lambda_package.zip`/`lambda_function.zip` (artefatos de build), capturas de tela e rascunhos soltos na raiz (material de sessão, fora do escopo deste README).
+Não versionado (ver [`.gitignore`](.gitignore)): credenciais da AWS CLI, `node_modules/`, `.serverless/`, `.terraform/` e estados `*.tfstate`, pacotes `*.zip` da Lambda e caches Python.
 
 ---
 
