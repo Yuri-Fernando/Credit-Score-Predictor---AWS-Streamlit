@@ -389,7 +389,6 @@ Credit-Score-Predictor---AWS-Streamlit/
 ├── tests/                  # 73 testes (6 + 14 + 13 + 40)
 ├── .github/workflows/      # CI
 ├── adversarial_robustness.ipynb · train.py · teste_api.py
-├── meu-projeto-aws.rar     # pacote original da v1 (Serverless + Lambda)
 └── requirements*.txt · CHANGELOG.md · ROADMAP.md · LICENSE · capturas e notas da v1
 ```
 
