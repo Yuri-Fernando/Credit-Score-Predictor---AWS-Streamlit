@@ -67,13 +67,18 @@ flowchart LR
 ### Pipeline de MLOps (v3/v3.1 — local-first, IaC validado e não aplicado)
 
 ```mermaid
-flowchart LR
-    RC["RiskCredit<br/>treino · validação"] --> RL["Registry local<br/>manifesto applied=false"]
-    RL --> H["Handler v3<br/>features → score → log"]
-    H --> SF["Step Functions<br/>validate · shadow · drift"]
-    SF --> CH{"Choice"}
-    CH -->|"promote · hold · rollback"| P["PublishManifest"]
-    P --> CW["CloudWatch<br/>Budgets · guard"]
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        RC["RiskCredit<br/>treino · validação"] --> RL["Registry local<br/>manifesto applied=false"] --> H["Handler v3<br/>features → score → log"] --> SF["Step Functions<br/>validate · shadow · drift"]
+    end
+    subgraph R2[" "]
+        direction LR
+        CH{"Choice"} -->|"promote · hold · rollback"| P["PublishManifest"] --> CW["CloudWatch<br/>Budgets · guard"]
+    end
+    R1 --> R2
+    style R1 fill:none,stroke:none
+    style R2 fill:none,stroke:none
 ```
 
 ### Módulos
@@ -118,11 +123,19 @@ flowchart LR
 O registry (`src/mlops/registry.py`) ganhou uma camada **opcional** de ciclo de vida sobre a aprovação manual que já existia. É governança de apoio e trilha de auditoria — não um sistema de conformidade certificado, e nada disso é aplicado na AWS.
 
 ```mermaid
-flowchart LR
-    V["Validation"] --> RG["Registry"] --> RA["RiskAssessment"] --> MA["ManualApproval"] --> SH["Shadow"] --> CN["Canary"] --> PR["Production"] --> DM["DriftMonitoring"]
-    CN -->|rollback| MA
-    DM --> RV["Revalidation"] --> RA
-    PR -.-> RT(["Retirement<br/>terminal, nada é apagado"])
+flowchart TB
+    subgraph R1["Aprovação"]
+        direction LR
+        V["Validation"] --> RG["Registry"] --> RA["RiskAssessment"] --> MA["ManualApproval"]
+    end
+    subgraph R2["Entrega e monitoramento"]
+        direction LR
+        SH["Shadow"] --> CN["Canary"] --> PR["Production"] --> DM["DriftMonitoring"]
+        CN -->|"rollback"| RB(["volta a ManualApproval"])
+        DM --> RV(["Revalidation →<br/>volta a RiskAssessment"])
+        PR -.-> RT(["Retirement<br/>terminal, nada é apagado"])
+    end
+    R1 --> R2
 ```
 
 - **Campos novos** (bloco `lifecycle` de cada versão): `model_owner`, `business_owner`, `risk_tier` (`LOW`/`LIMITED`/`HIGH`/`PROHIBITED`), `approval_date`, `review_due_date`, `retired_at`. Padrão `None`; versões e manifestos anteriores à v3.2 continuam válidos e não mudam de comportamento até a primeira operação de ciclo de vida.
@@ -362,12 +375,12 @@ streamlit run App/app.py
 
 ```text
 Credit-Score-Predictor---AWS-Streamlit/
-├── Nuvem/                  # lambda_function.py (v1, implantado) · lambda_function_v3.py (não implantado)
+├── Nuvem/                  # lambda_function.py (implantado) e _v3.py (não implantado)
 ├── App/                    # Streamlit (v1)
 ├── src/
 │   ├── adversarial/        # v2 — evasão, robustez, extração de modelo
 │   └── mlops/              # v3 — contrato, registry, monitoring, shadow, ASL
-├── infra/terraform/        # IaC: Step Functions, CloudWatch, guardrails de custo (só validate/plan)
+├── infra/terraform/        # Step Functions, CloudWatch, guardrails (só validate/plan)
 ├── scripts/                # mlops_demo.py · terraform_guard.sh (bloqueia apply/destroy)
 ├── configs/                # canary_policy.yaml · lifecycle_policy.yaml (v3.2)
 ├── model_artifacts/        # riskcredit-v3/: contrato do champion publicado pelo RiskCredit
